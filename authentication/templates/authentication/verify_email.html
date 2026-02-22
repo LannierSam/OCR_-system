@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - CampusStay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .subheader {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .email-display {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .code-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .code-input {
+            width: 40px;
+            height: 50px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            transition: border-color 0.3s ease;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #357abd 0%, #2c5aa0 100%);
+        }
+
+        .resend-link {
+            color: #4a90e2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .resend-link:hover {
+            text-decoration: underline;
+        }
+
+        .messages {
+            margin-top: 20px;
+        }
+
+        .error-message {
+            color: #dc3545;
+        }
+
+        .success-message {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">Verify your email</div>
+        <div class="subheader">We've sent a 6-digit code to your email</div>
+
+        <div class="email-display">{{ user.email }}</div>
+
+        <form method="post" id="verify-form">
+            {% csrf_token %}
+            <div class="code-inputs">
+                <input type="text" class="code-input" maxlength="1" id="code1" name="code1" required>
+                <input type="text" class="code-input" maxlength="1" id="code2" name="code2" required>
+                <input type="text" class="code-input" maxlength="1" id="code3" name="code3" required>
+                <input type="text" class="code-input" maxlength="1" id="code4" name="code4" required>
+                <input type="text" class="code-input" maxlength="1" id="code5" name="code5" required>
+                <input type="text" class="code-input" maxlength="1" id="code6" name="code6" required>
+            </div>
+
+            <input type="hidden" id="code" name="code">
+
+            <button type="submit" class="btn">Verify Email</button>
+        </form>
+
+        <a href="{% url 'authentication:resend_code' user.id %}" class="resend-link">Resend code</a>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="{% if message.tags == 'error' %}error-message{% else %}success-message{% endif %}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const inputs = document.querySelectorAll('.code-input');
+        const hiddenCode = document.getElementById('code');
+
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value.length === 1 && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+                updateHiddenCode();
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && index > 0 && !e.target.value) {
+                    inputs[index - 1].focus();
+                }
+            });
+        });
+
+        function updateHiddenCode() {
+            const code = Array.from(inputs).map(input => input.value).join('');
+            hiddenCode.value = code;
+        }
+    </script>
+</body>
+</html>
